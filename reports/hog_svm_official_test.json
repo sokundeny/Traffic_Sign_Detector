@@ -1,0 +1,327 @@
+{
+  "split": "official",
+  "features": "hog_color",
+  "C": 0.1,
+  "test_crops": 3204,
+  "accuracy": 0.9797128589263421,
+  "macro_f1": 0.9796917770043446,
+  "top_confusions": [
+    [
+      "SpeedLimit30km_h",
+      "SpeedLimit40km_h",
+      2
+    ],
+    [
+      "SlowDown",
+      "Stop",
+      2
+    ],
+    [
+      "NoEntry",
+      "KeepRight",
+      2
+    ],
+    [
+      "NoStopping",
+      "NoParking",
+      2
+    ],
+    [
+      "OtherDanger",
+      "TrafficLightsAhead",
+      1
+    ],
+    [
+      "OtherDanger",
+      "RoadHump",
+      1
+    ],
+    [
+      "SpeedLimit30km_h",
+      "NoUTurn",
+      1
+    ],
+    [
+      "SpeedLimit30km_h",
+      "ChildrenCrossing",
+      1
+    ],
+    [
+      "TrafficLightsAhead",
+      "ChildrenCrossing",
+      1
+    ],
+    [
+      "TrafficLightsAhead",
+      "NoUTurn",
+      1
+    ]
+  ],
+  "per_class": {
+    "PedestrianCrossing": {
+      "precision": 0.9733333333333334,
+      "recall": 1.0,
+      "f1-score": 0.9864864864864865,
+      "support": 73.0
+    },
+    "NoLeftTurn": {
+      "precision": 1.0,
+      "recall": 0.961038961038961,
+      "f1-score": 0.9801324503311258,
+      "support": 77.0
+    },
+    "NoRightTurn": {
+      "precision": 0.9746835443037974,
+      "recall": 1.0,
+      "f1-score": 0.9871794871794872,
+      "support": 77.0
+    },
+    "NoUTurn": {
+      "precision": 0.9367088607594937,
+      "recall": 0.961038961038961,
+      "f1-score": 0.9487179487179487,
+      "support": 77.0
+    },
+    "NoEntry": {
+      "precision": 0.972972972972973,
+      "recall": 0.96,
+      "f1-score": 0.9664429530201343,
+      "support": 75.0
+    },
+    "SpeedLimit20km_h": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 74.0
+    },
+    "NoParkingOnEvenDays": {
+      "precision": 0.987012987012987,
+      "recall": 0.987012987012987,
+      "f1-score": 0.987012987012987,
+      "support": 77.0
+    },
+    "NoParking": {
+      "precision": 0.9487179487179487,
+      "recall": 0.961038961038961,
+      "f1-score": 0.9548387096774194,
+      "support": 77.0
+    },
+    "NoStopping": {
+      "precision": 0.9743589743589743,
+      "recall": 0.95,
+      "f1-score": 0.9620253164556962,
+      "support": 80.0
+    },
+    "NoOvertaking": {
+      "precision": 0.9736842105263158,
+      "recall": 1.0,
+      "f1-score": 0.9866666666666667,
+      "support": 74.0
+    },
+    "SpeedLimit40km_h": {
+      "precision": 0.9615384615384616,
+      "recall": 0.9615384615384616,
+      "f1-score": 0.9615384615384616,
+      "support": 78.0
+    },
+    "SpeedLimit90km_h": {
+      "precision": 0.9871794871794872,
+      "recall": 1.0,
+      "f1-score": 0.9935483870967742,
+      "support": 77.0
+    },
+    "KeepRight": {
+      "precision": 0.9615384615384616,
+      "recall": 0.9615384615384616,
+      "f1-score": 0.9615384615384616,
+      "support": 78.0
+    },
+    "SpeedLimit60km_h": {
+      "precision": 1.0,
+      "recall": 0.9743589743589743,
+      "f1-score": 0.987012987012987,
+      "support": 78.0
+    },
+    "NoParkingOnOddDays": {
+      "precision": 0.9615384615384616,
+      "recall": 0.974025974025974,
+      "f1-score": 0.967741935483871,
+      "support": 77.0
+    },
+    "TurnRightAhead": {
+      "precision": 1.0,
+      "recall": 0.9868421052631579,
+      "f1-score": 0.9933774834437086,
+      "support": 76.0
+    },
+    "CurveToTheLeft": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 76.0
+    },
+    "RoadHump": {
+      "precision": 0.9620253164556962,
+      "recall": 1.0,
+      "f1-score": 0.9806451612903225,
+      "support": 76.0
+    },
+    "RailwayCrossingWithoutGates": {
+      "precision": 1.0,
+      "recall": 0.9864864864864865,
+      "f1-score": 0.9931972789115646,
+      "support": 74.0
+    },
+    "OneWayStreet": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 76.0
+    },
+    "NoHorn": {
+      "precision": 1.0,
+      "recall": 0.987012987012987,
+      "f1-score": 0.9934640522875817,
+      "support": 77.0
+    },
+    "SlowDown": {
+      "precision": 0.9864864864864865,
+      "recall": 0.948051948051948,
+      "f1-score": 0.9668874172185431,
+      "support": 77.0
+    },
+    "Stop": {
+      "precision": 0.9625,
+      "recall": 1.0,
+      "f1-score": 0.9808917197452229,
+      "support": 77.0
+    },
+    "GiveWayAtRoundabout": {
+      "precision": 0.987012987012987,
+      "recall": 1.0,
+      "f1-score": 0.9934640522875817,
+      "support": 76.0
+    },
+    "PriorityIntersection": {
+      "precision": 0.9746835443037974,
+      "recall": 0.9746835443037974,
+      "f1-score": 0.9746835443037974,
+      "support": 79.0
+    },
+    "GiveWayAtIntersection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 77.0
+    },
+    "RoadJunctionOnTheLeft": {
+      "precision": 1.0,
+      "recall": 0.972972972972973,
+      "f1-score": 0.9863013698630136,
+      "support": 74.0
+    },
+    "RoadJunctionOnTheRight": {
+      "precision": 0.987012987012987,
+      "recall": 0.987012987012987,
+      "f1-score": 0.987012987012987,
+      "support": 77.0
+    },
+    "StaggeredJunctionRightTurnFirst": {
+      "precision": 0.987012987012987,
+      "recall": 0.9743589743589743,
+      "f1-score": 0.9806451612903225,
+      "support": 78.0
+    },
+    "StaggeredJunctionLeftTurnFirst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 76.0
+    },
+    "RoadNarrowsOnTheBothSides": {
+      "precision": 0.9743589743589743,
+      "recall": 1.0,
+      "f1-score": 0.987012987012987,
+      "support": 76.0
+    },
+    "RoadNarrowsOnTheRight": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 77.0
+    },
+    "RoadNarrowsOnTheLeft": {
+      "precision": 0.9868421052631579,
+      "recall": 1.0,
+      "f1-score": 0.9933774834437086,
+      "support": 75.0
+    },
+    "ChildrenCrossing": {
+      "precision": 0.9285714285714286,
+      "recall": 0.8783783783783784,
+      "f1-score": 0.9027777777777778,
+      "support": 74.0
+    },
+    "PedestrianCrossingWarning": {
+      "precision": 0.9863013698630136,
+      "recall": 0.96,
+      "f1-score": 0.972972972972973,
+      "support": 75.0
+    },
+    "TrafficLightsAhead": {
+      "precision": 0.948051948051948,
+      "recall": 0.9605263157894737,
+      "f1-score": 0.954248366013072,
+      "support": 76.0
+    },
+    "NoTrucks": {
+      "precision": 0.974025974025974,
+      "recall": 1.0,
+      "f1-score": 0.9868421052631579,
+      "support": 75.0
+    },
+    "OtherDanger": {
+      "precision": 0.9736842105263158,
+      "recall": 0.961038961038961,
+      "f1-score": 0.9673202614379085,
+      "support": 77.0
+    },
+    "CrossRoad": {
+      "precision": 0.974025974025974,
+      "recall": 0.9868421052631579,
+      "f1-score": 0.9803921568627451,
+      "support": 76.0
+    },
+    "SpeedLimit30km_h": {
+      "precision": 0.9864864864864865,
+      "recall": 0.948051948051948,
+      "f1-score": 0.9668874172185431,
+      "support": 77.0
+    },
+    "CurveToTheRight": {
+      "precision": 0.9868421052631579,
+      "recall": 1.0,
+      "f1-score": 0.9933774834437086,
+      "support": 75.0
+    },
+    "RoundAboutAhead": {
+      "precision": 0.974025974025974,
+      "recall": 0.9868421052631579,
+      "f1-score": 0.9803921568627451,
+      "support": 76.0
+    },
+    "accuracy": 0.9797128589263421,
+    "macro avg": {
+      "precision": 0.9798385372030487,
+      "recall": 0.9797784181152412,
+      "f1-score": 0.9796917770043446,
+      "support": 3204.0
+    },
+    "weighted avg": {
+      "precision": 0.9798210963661357,
+      "recall": 0.9797128589263421,
+      "f1-score": 0.9796507650923041,
+      "support": 3204.0
+    }
+  }
+}

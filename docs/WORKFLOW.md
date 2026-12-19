@@ -1,0 +1,63 @@
+# Workflow
+
+How the project goes from raw photos to a tested sign classifier.
+
+![Project workflow](diagrams/1_workflow.png)
+
+## Steps
+
+| # | Command | Reads | Writes | Time* |
+|---|---|---|---|---|
+| 1 | `python scripts/download_data.py` | Kaggle | `data/raw/` | depends on your internet |
+| 2 | `python scripts/prepare_crops.py` | `data/raw/` | `crops.npy`, `thumbs.npy`, `crops.csv` | about 20 min |
+| 3 | `python scripts/make_split.py` | `thumbs.npy`, `crops.csv` | `splits.csv` | under 1 min |
+| 4 | `python scripts/train_hog_svm.py` | `crops.npy`, `splits.csv` | `models/`, validation scores in `reports/` | about 25 min |
+| 5 | `python scripts/evaluate_hog_svm.py` | model, `crops.npy`, `splits.csv` | test scores and confusion matrix in `reports/` | under 1 min |
+
+*Rough times on an 8 GB laptop. Files without a folder are in `data/processed/`.
+
+**When to rerun:** after changing `configs/hog_svm.yaml`, start again from the step that uses the setting:
+`crop` from step 2, `split` from step 3, and `hog`, `color` or `train` from step 4.
+
+**Test set rule:** make every choice on the validation set (step 4). Step 5 is only for the final score.
+Tuning on the test score would make the result too optimistic.
+
+## How one sign is recognised
+
+![HOG + SVM pipeline](diagrams/2_hog_svm_pipeline.png)
+
+1. **Photo:** the label gives the sign's position.
+2. **Crop:** the sign is cut out with 5% extra space on each side and resized to 64×64.
+3. **Features:**
+   - **HOG** (1,764 numbers) describes shape. The crop has 8×8 cells of 8×8 pixels, and each cell records
+     how strong its edges are in 9 directions. Cells are normalised in overlapping 2×2 blocks, which makes
+     HOG less sensitive to lighting: 7 × 7 blocks × 4 cells × 9 directions = 1,764.
+   - **Colour** (192 numbers) is a histogram of 12 hues × 4 saturations × 4 brightness levels.
+4. **SVM:** a linear SVM gives each of the 42 classes a score.
+5. **Prediction:** the class with the highest score wins. Scores are not probabilities.
+
+## How the data is split
+
+![Data split](diagrams/3_data_split.png)
+
+The official split puts near-identical video frames in both train and test, so a model can score well by
+remembering scenes. The scene split keeps blocks of about 50 neighbouring frames in one set and drops images
+that nearly match one in a held-out set. See the README for the effect on the results.
+
+## Which code does what
+
+| Module in `src/traffic_signs/` | Job | Used by |
+|---|---|---|
+| `config.py` | Load settings and paths | steps 2–5 |
+| `data.py` | Read labels, crop signs, read tables | steps 2–5 |
+| `split.py` | Build the scene split, find near-duplicates | step 3 |
+| `features.py` | HOG and colour features | steps 4 and 5 |
+| `evaluate.py` | Scores and confusion matrix | steps 4 and 5 |
+
+## Updating the diagrams
+
+```bash
+python scripts/make_diagrams.py
+```
+
+The diagrams use the real data and results, so run this after step 5. Each one is saved as PNG and SVG.

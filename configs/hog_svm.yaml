@@ -1,0 +1,32 @@
+# HOG + linear SVM sign classifier. Paths are relative to the project root.
+seed: 42
+
+paths:
+  raw: data/raw/cambodia_traffic_signs
+  processed: data/processed
+  models: models
+  figures: reports/figures
+  reports: reports
+
+crop:
+  size: 64        # crops are resized to size x size
+  padding: 0.05   # extra context on each side, as a fraction of the box
+
+split:
+  block_size: 50            # consecutive frames that always stay in one split
+  val_fraction: 0.15
+  test_fraction: 0.15
+  duplicate_threshold: 0.9  # drop train images this similar to a val/test image
+
+hog:
+  orientations: 9
+  pixels_per_cell: 8
+  cells_per_block: 2
+
+color:            # global HSV histogram, used by the "hog_color" feature set
+  bins: [12, 4, 4]
+  weight: 1.0
+
+train:
+  feature_sets: [hog, hog_color]
+  C: [0.01, 0.1, 1.0]
