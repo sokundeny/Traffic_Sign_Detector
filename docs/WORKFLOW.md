@@ -13,8 +13,12 @@ How the project goes from raw photos to a tested sign classifier.
 | 3 | `python scripts/make_split.py` | `thumbs.npy`, `crops.csv` | `splits.csv` | under 1 min |
 | 4 | `python scripts/train_hog_svm.py` | `crops.npy`, `splits.csv` | `models/`, validation scores in `reports/` | about 25 min |
 | 5 | `python scripts/evaluate_hog_svm.py` | model, `crops.npy`, `splits.csv` | test scores and confusion matrix in `reports/` | under 1 min |
+| 4b | `python scripts/train_cnn.py` | `crops.npy`, `splits.csv` | `models/cnn_*.keras`, validation scores and training curves in `reports/` | depends on CPU/GPU |
+| 5b | `python scripts/evaluate_cnn.py` | model, `crops.npy`, `splits.csv` | test scores and confusion matrix in `reports/` | under 1 min |
 
 *Rough times on an 8 GB laptop. Files without a folder are in `data/processed/`.
+
+Steps 4b and 5b are the CNN, an alternative to steps 4 and 5; its settings are in `configs/cnn.yaml`.
 
 **When to rerun:** after changing `configs/hog_svm.yaml`, start again from the step that uses the setting:
 `crop` from step 2, `split` from step 3, and `hog`, `color` or `train` from step 4.
@@ -36,6 +40,20 @@ Tuning on the test score would make the result too optimistic.
 4. **SVM:** a linear SVM gives each of the 42 classes a score.
 5. **Prediction:** the class with the highest score wins. Scores are not probabilities.
 
+## How the CNN recognises a sign
+
+The CNN starts from the same 64×64 crop but learns its own features instead of using HOG and colour:
+
+1. **Augmentation (training only):** random rotation (±10°), zoom (±10%), shifts (±10%), brightness and
+   contrast, so the network sees more varied signs. No mirroring: it would swap left and right turn signs.
+2. **Normalisation:** each colour channel is shifted and scaled using the training crops' mean and std.
+3. **Three conv blocks** (32, 64, 128 filters): two 3×3 convolutions with batch norm and ReLU, then 2×2 max
+   pooling, which halves the size: 64 → 32 → 16 → 8.
+4. **Global average pooling and dropout**, then a dense layer with a softmax over the 42 classes.
+
+It trains with AdamW and a cosine learning-rate decay. After each epoch it is scored on the validation set,
+and the epoch with the best macro F1 is kept (the same measure used to pick the SVM's settings).
+
 ## How the data is split
 
 ![Data split](diagrams/3_data_split.png)
@@ -52,7 +70,8 @@ that nearly match one in a held-out set. See the README for the effect on the re
 | `data.py` | Read labels, crop signs, read tables | steps 2–5 |
 | `split.py` | Build the scene split, find near-duplicates | step 3 |
 | `features.py` | HOG and colour features | steps 4 and 5 |
-| `evaluate.py` | Scores and confusion matrix | steps 4 and 5 |
+| `cnn.py` | CNN model (Keras) and its validation scores | steps 4b and 5b |
+| `evaluate.py` | Scores, confusion matrix and test report | steps 4, 5, 4b and 5b |
 
 ## Updating the diagrams
 

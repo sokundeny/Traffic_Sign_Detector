@@ -1,0 +1,29 @@
+# Small CNN sign classifier. Paths are relative to the project root.
+# Uses the same crops and splits as hog_svm.yaml (run steps 1-3 of the workflow first).
+seed: 42
+
+paths:
+  raw: data/raw/cambodia_traffic_signs
+  processed: data/processed
+  models: models
+  figures: reports/figures
+  reports: reports
+
+model:
+  channels: [32, 64, 128]   # one conv block per entry; each block halves the image size
+  dropout: 0.3
+
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 0.001                 # AdamW, cosine-decayed towards 0 over the epochs
+  weight_decay: 0.0001
+  patience: 8               # stop when val macro F1 has not improved for this many epochs
+
+augment:                    # random changes to training crops only
+  rotate_degrees: 10
+  scale: [0.9, 1.1]
+  translate: 0.1            # fraction of the crop size
+  brightness: 0.3
+  contrast: 0.3
+  # No horizontal flips: they would turn "turn left" signs into "turn right" ones.
