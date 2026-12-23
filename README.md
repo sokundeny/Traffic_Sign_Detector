@@ -9,6 +9,7 @@ by chrensophearith (CC BY-SA 4.0, ~3 GB, 42 classes, YOLO-format labels, train/v
 
 - [x] Sign **classification** baseline: HOG + colour histogram + linear SVM
 - [x] Sign **classification** with a small CNN (TensorFlow / Keras)
+- [x] Sign **classification** with an MLP on the same HOG + colour features
 - [ ] Sign **detection** (finding signs in a full photo)
 
 ## Results
@@ -20,17 +21,22 @@ Classifying signs cropped with the ground-truth boxes, with HOG + colour and C =
 | **Scene split (main result)** | 4,228 | **96.3%** | **0.963** |
 | Official split | 3,204 | 98.0% | 0.980 |
 
-**CNN vs HOG + SVM** on the same scene-split test crops:
+**All three models** on the same scene-split test crops:
 
 | Model | Val accuracy | Test accuracy | Test macro F1 | Training (CPU) |
 |---|---|---|---|---|
 | HOG + colour + SVM | 96.1% | 96.3% | 0.963 | about 25 min |
+| HOG + colour + MLP | 96.3% | 95.6% | 0.956 | about 2 min (best epoch 14 of 22) |
 | **CNN** | 98.4% | **97.1%** | **0.970** | about 19 min (best epoch 23 of 30) |
 
-The CNN is better on 27 of the 42 classes, for example NoUTurn (F1 0.87 → 0.98) and TrafficLightsAhead
+The CNN is better than the SVM on 27 of the 42 classes, for example NoUTurn (F1 0.87 → 0.98) and TrafficLightsAhead
 (0.92 → 1.00). Its one big weakness is SpeedLimit90: 49 of its 103 test crops are predicted as
 SpeedLimit30, which is about one 50-frame block, so probably a single filmed sign rather than a
-general problem.
+general problem. This also lowers SpeedLimit30's F1 from 0.98 to 0.80.
+
+The MLP uses exactly the SVM's features, so it tests whether a non-linear classifier helps. It does not:
+over 5 random seeds its test accuracy is 95.6% to 96.3% (mean 95.8%), no better than the linear SVM. The CNN,
+which learns its own features, scores highest. The gaps are small, and the SVM and CNN were each trained once.
 
 Features and C were chosen on the scene split's validation set (accuracy):
 
@@ -84,8 +90,18 @@ python scripts/train_cnn.py          # 4b. train            -> models/cnn_scene.
 python scripts/evaluate_cnn.py       # 5b. final test score -> reports/cnn_scene_test.json
 ```
 
-Both take `--split official`. The augmentation and normalisation are layers inside the Keras model,
-so the saved `.keras` file takes raw crops. TensorFlow uses an NVIDIA GPU only on Linux or WSL2;
+### MLP
+
+The MLP uses the SVM's HOG + colour features (1,956 numbers per crop), with settings in `configs/mlp.yaml`:
+two hidden layers of 256 and 128 neurons with ReLU and dropout, then a softmax over the 42 classes.
+
+```bash
+python scripts/train_mlp.py          # 4c. train            -> models/mlp_scene.keras, training curves
+python scripts/evaluate_mlp.py       # 5c. final test score -> reports/mlp_scene_test.json
+```
+
+The CNN and MLP scripts all take `--split official`. The CNN's augmentation and normalisation are layers inside the Keras model,
+so its saved `.keras` file takes raw crops. TensorFlow uses an NVIDIA GPU only on Linux or WSL2;
 on native Windows it trains on the CPU, which is slower but works.
 
 Settings are in `configs/hog_svm.yaml`. To reproduce the official-split row:
@@ -107,6 +123,6 @@ docs/                workflow guide and diagrams
 models/              trained models (git-ignored)
 reports/             metrics and figures
 scripts/             one script per workflow step
-src/traffic_signs/   reusable code: data, split, features, cnn, evaluate
+src/traffic_signs/   reusable code: data, split, features, cnn, mlp, evaluate
 tests/               unit tests
 ```

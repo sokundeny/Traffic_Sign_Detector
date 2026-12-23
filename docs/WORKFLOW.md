@@ -15,10 +15,13 @@ How the project goes from raw photos to a tested sign classifier.
 | 5 | `python scripts/evaluate_hog_svm.py` | model, `crops.npy`, `splits.csv` | test scores and confusion matrix in `reports/` | under 1 min |
 | 4b | `python scripts/train_cnn.py` | `crops.npy`, `splits.csv` | `models/cnn_*.keras`, validation scores and training curves in `reports/` | depends on CPU/GPU |
 | 5b | `python scripts/evaluate_cnn.py` | model, `crops.npy`, `splits.csv` | test scores and confusion matrix in `reports/` | under 1 min |
+| 4c | `python scripts/train_mlp.py` | `crops.npy`, `splits.csv` | `models/mlp_*.keras`, validation scores and training curves in `reports/` | about 2 min |
+| 5c | `python scripts/evaluate_mlp.py` | model, `crops.npy`, `splits.csv` | test scores and confusion matrix in `reports/` | under 1 min |
 
 *Rough times on an 8 GB laptop. Files without a folder are in `data/processed/`.
 
 Steps 4b and 5b are the CNN, an alternative to steps 4 and 5; its settings are in `configs/cnn.yaml`.
+Steps 4c and 5c are the MLP, with settings in `configs/mlp.yaml`.
 
 **When to rerun:** after changing `configs/hog_svm.yaml`, start again from the step that uses the setting:
 `crop` from step 2, `split` from step 3, and `hog`, `color` or `train` from step 4.
@@ -54,6 +57,18 @@ The CNN starts from the same 64×64 crop but learns its own features instead of 
 It trains with AdamW and a cosine learning-rate decay. After each epoch it is scored on the validation set,
 and the epoch with the best macro F1 is kept (the same measure used to pick the SVM's settings).
 
+## How the MLP recognises a sign
+
+The MLP starts from the same 1,956 HOG and colour numbers as the SVM, and replaces only the classifier:
+
+1. **Normalisation:** each feature is shifted and scaled using the training crops' mean and std.
+2. **Two hidden layers** (256 and 128 neurons) with ReLU, which allow non-linear class boundaries. Dropout
+   (40%) switches off random neurons during training to reduce overfitting.
+3. **Output layer:** a softmax over the 42 classes.
+
+It trains with Adam on the cross-entropy loss, and stops when validation macro F1 has not improved for 8 epochs.
+The best epoch is kept.
+
 ## How the data is split
 
 ![Data split](diagrams/3_data_split.png)
@@ -69,9 +84,10 @@ that nearly match one in a held-out set. See the README for the effect on the re
 | `config.py` | Load settings and paths | steps 2–5 |
 | `data.py` | Read labels, crop signs, read tables | steps 2–5 |
 | `split.py` | Build the scene split, find near-duplicates | step 3 |
-| `features.py` | HOG and colour features | steps 4 and 5 |
-| `cnn.py` | CNN model (Keras) and its validation scores | steps 4b and 5b |
-| `evaluate.py` | Scores, confusion matrix and test report | steps 4, 5, 4b and 5b |
+| `features.py` | HOG and colour features | steps 4, 5, 4c and 5c |
+| `cnn.py` | CNN model (Keras) and its validation scores | steps 4b and 5b (scores also 4c and 5c) |
+| `mlp.py` | MLP model (Keras) | step 4c |
+| `evaluate.py` | Scores, confusion matrix and test report | all training and test steps |
 
 ## Updating the diagrams
 
