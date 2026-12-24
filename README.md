@@ -10,6 +10,7 @@ by chrensophearith (CC BY-SA 4.0, ~3 GB, 42 classes, YOLO-format labels, train/v
 - [x] Sign **classification** baseline: HOG + colour histogram + linear SVM
 - [x] Sign **classification** with a small CNN (TensorFlow / Keras)
 - [x] Sign **classification** with an MLP on the same HOG + colour features
+- [x] **Web app** to try the models on a photo (Streamlit)
 - [ ] Sign **detection** (finding signs in a full photo)
 
 ## Results
@@ -27,16 +28,16 @@ Classifying signs cropped with the ground-truth boxes, with HOG + colour and C =
 |---|---|---|---|---|
 | HOG + colour + SVM | 96.1% | 96.3% | 0.963 | about 25 min |
 | HOG + colour + MLP | 96.3% | 95.6% | 0.956 | about 2 min (best epoch 14 of 22) |
-| **CNN** | 98.4% | **97.1%** | **0.970** | about 19 min (best epoch 23 of 30) |
+| CNN (15-epoch run) | 96.4% | 95.6% | 0.955 | about 50 min (best epoch 14 of 15) |
 
-The CNN is better than the SVM on 27 of the 42 classes, for example NoUTurn (F1 0.87 → 0.98) and TrafficLightsAhead
-(0.92 → 1.00). Its one big weakness is SpeedLimit90: 49 of its 103 test crops are predicted as
-SpeedLimit30, which is about one 50-frame block, so probably a single filmed sign rather than a
-general problem. This also lowers SpeedLimit30's F1 from 0.98 to 0.80.
+The CNN was retrained with `--epochs 15` to save time (the cosine schedule is shortened to match), so it is
+slightly below the SVM here. An earlier 30-epoch run reached 97.1% test accuracy (0.970 macro F1).
+The weakest classes of the 15-epoch CNN are the speed limits (SpeedLimit90 F1 0.67, SpeedLimit30 0.79,
+SpeedLimit40 0.84) and NoUTurn (0.86).
 
 The MLP uses exactly the SVM's features, so it tests whether a non-linear classifier helps. It does not:
-over 5 random seeds its test accuracy is 95.6% to 96.3% (mean 95.8%), no better than the linear SVM. The CNN,
-which learns its own features, scores highest. The gaps are small, and the SVM and CNN were each trained once.
+over 5 random seeds its test accuracy is 95.6% to 96.3% (mean 95.8%), no better than the linear SVM. The gaps between
+all three models are small, and the SVM and CNN were each trained once.
 
 Features and C were chosen on the scene split's validation set (accuracy):
 
@@ -113,9 +114,26 @@ python scripts/evaluate_hog_svm.py --split official
 
 Run the tests with `pytest`.
 
+## Web app
+
+```bash
+streamlit run app/streamlit_app.py   # opens http://localhost:8501
+```
+
+- **Recognise a sign:** pick a sample, upload a photo or use the camera, then fit the box around one sign.
+- **Test results:** the three models' scores, their hardest signs and most common mistakes, read from `reports/`.
+- **The 42 signs:** every class with its picture and meaning.
+
+The first page needs at least one trained model in `models/` (the MLP trains in about 2 minutes). If there are
+several, you can switch between them. The box is drawn by hand because the project does not detect signs yet.
+
+Colours and fonts are set in `.streamlit/config.toml`. The pictures in `app/assets/` come from the dataset;
+`python scripts/make_app_assets.py` rebuilds them.
+
 ## Project structure
 
 ```
+app/                 web app (Streamlit)
 configs/             settings for the pipeline
 data/raw/            original dataset (git-ignored)
 data/processed/      crops and splits (git-ignored)
@@ -123,6 +141,6 @@ docs/                workflow guide and diagrams
 models/              trained models (git-ignored)
 reports/             metrics and figures
 scripts/             one script per workflow step
-src/traffic_signs/   reusable code: data, split, features, cnn, mlp, evaluate
+src/traffic_signs/   reusable code: data, split, features, cnn, mlp, evaluate, predictor
 tests/               unit tests
 ```

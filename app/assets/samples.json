@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Clear day",
+    "file": "cls_38_0038_0419.jpg",
+    "sign": "CrossRoad",
+    "box": [
+      0.425956,
+      0.320458,
+      0.097103,
+      0.075538
+    ]
+  },
+  {
+    "title": "Night",
+    "file": "cls_4_0004_0231.jpg",
+    "sign": "NoEntry",
+    "box": [
+      0.692376,
+      0.196203,
+      0.212014,
+      0.155397
+    ]
+  },
+  {
+    "title": "Blurred",
+    "file": "cls_30_0030_0100.jpg",
+    "sign": "RoadNarrowsOnTheBothSides",
+    "box": [
+      0.591401,
+      0.800758,
+      0.181823,
+      0.122516
+    ]
+  },
+  {
+    "title": "Leaves",
+    "file": "cls_25_0025_0289.jpg",
+    "sign": "GiveWayAtIntersection",
+    "box": [
+      0.34012,
+      0.659496,
+      0.301135,
+      0.202414
+    ]
+  },
+  {
+    "title": "Tilted",
+    "file": "cls_41_0041_0622.jpg",
+    "sign": "RoundAboutAhead",
+    "box": [
+      0.567172,
+      0.38027,
+      0.318844,
+      0.309789
+    ]
+  },
+  {
+    "title": "Far away",
+    "file": "cls_10_0010_0297.jpg",
+    "sign": "SpeedLimit40km_h",
+    "box": [
+      0.315499,
+      0.551572,
+      0.046521,
+      0.032902
+    ]
+  }
+]

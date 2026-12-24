@@ -87,6 +87,8 @@ that nearly match one in a held-out set. See the README for the effect on the re
 | `features.py` | HOG and colour features | steps 4, 5, 4c and 5c |
 | `cnn.py` | CNN model (Keras) and its validation scores | steps 4b and 5b (scores also 4c and 5c) |
 | `mlp.py` | MLP model (Keras) | step 4c |
+| `predictor.py` | Load a trained model and use it on one sign | web app |
+| `catalog.py` | Readable sign names, groups and meanings | web app |
 | `evaluate.py` | Scores, confusion matrix and test report | all training and test steps |
 
 ## Updating the diagrams
