@@ -1,111 +1,86 @@
 # Cambodia Traffic Sign Detection & Classification
 
-Intro to ML — Final Project.
+Intro to ML, final project. The project classifies Cambodian traffic signs into 42 classes and compares
+three models: HOG + colour features with a linear SVM, the same features with an MLP, and a small CNN.
 
-**Dataset:** [Cambodia Traffic Sign Detection & Classification](https://www.kaggle.com/datasets/chrensophearith/cambodia-traffic-sign-detection-and-classification)
-by chrensophearith (CC BY-SA 4.0, ~3 GB, 42 classes, YOLO-format labels, train/val/test splits).
+**Scope:** the models classify a sign that has already been cropped from a photo. Finding signs in a full
+photo (detection) is not implemented yet.
 
-## Status
+## Contents
 
-- [x] Sign **classification** baseline: HOG + colour histogram + linear SVM
-- [x] Sign **classification** with a small CNN (TensorFlow / Keras)
-- [x] Sign **classification** with an MLP on the same HOG + colour features
-- [x] **Web app** to try the models on a photo (Streamlit)
-- [ ] Sign **detection** (finding signs in a full photo)
+- [Dataset](#dataset)
+- [Setup](#setup)
+- [How to run](#how-to-run)
+- [Notebook](#notebook)
+- [Web app](#web-app)
+- [Results](#results)
+- [Project structure](#project-structure)
 
-## Results
+## Dataset
 
-Classifying signs cropped with the ground-truth boxes, with HOG + colour and C = 0.1:
+[Cambodia Traffic Sign Detection & Classification](https://www.kaggle.com/datasets/chrensophearith/cambodia-traffic-sign-detection-and-classification)
+by chrensophearith (CC BY-SA 4.0, about 3 GB, 42 classes, YOLO-format labels, train/val/test splits).
 
-| Split | Test crops | Accuracy | Macro F1 |
-|---|---|---|---|
-| **Scene split (main result)** | 4,228 | **96.3%** | **0.963** |
-| Official split | 3,204 | 98.0% | 0.980 |
+The dataset is not stored in this repository. Download it with:
 
-**All three models** on the same scene-split test crops:
+```bash
+python scripts/download_data.py      # -> data/raw/cambodia_traffic_signs/
+```
 
-| Model | Val accuracy | Test accuracy | Test macro F1 | Training (CPU) |
-|---|---|---|---|---|
-| HOG + colour + SVM | 96.1% | 96.3% | 0.963 | about 25 min |
-| HOG + colour + MLP | 96.3% | 95.6% | 0.956 | about 2 min (best epoch 14 of 22) |
-| CNN (15-epoch run) | 96.4% | 95.6% | 0.955 | about 50 min (best epoch 14 of 15) |
-
-The CNN was retrained with `--epochs 15` to save time (the cosine schedule is shortened to match), so it is
-slightly below the SVM here. An earlier 30-epoch run reached 97.1% test accuracy (0.970 macro F1).
-The weakest classes of the 15-epoch CNN are the speed limits (SpeedLimit90 F1 0.67, SpeedLimit30 0.79,
-SpeedLimit40 0.84) and NoUTurn (0.86).
-
-The MLP uses exactly the SVM's features, so it tests whether a non-linear classifier helps. It does not:
-over 5 random seeds its test accuracy is 95.6% to 96.3% (mean 95.8%), no better than the linear SVM. The gaps between
-all three models are small, and the SVM and CNN were each trained once.
-
-Features and C were chosen on the scene split's validation set (accuracy):
-
-| Features | C = 0.01 | C = 0.1 | C = 1 |
-|---|---|---|---|
-| HOG | 94.7% | 94.9% | 94.0% |
-| HOG + colour | 95.7% | **96.1%** | 95.5% |
-
-### Why not just use the official split?
-
-The images are consecutive video frames, and the official split scatters neighbouring frames
-over train, val and test. 29.7% of its val/test images have a near-duplicate in train
-(thumbnail correlation of at least 0.9), so its scores are too optimistic.
-
-The scene split keeps blocks of 50 consecutive frames together and drops train images that
-nearly match a val/test image. Limitation: the same physical sign can still appear in different
-blocks, for example when it was filmed twice, so some optimism may remain.
+If Kaggle asks you to sign in, create an API token in your Kaggle account settings and follow the
+[kagglehub authentication guide](https://github.com/Kaggle/kagglehub#authenticate).
 
 ## Setup
 
-Needs Python 3.11 to 3.14 (TensorFlow has no Python 3.15 build yet).
+You need Git and Python 3.11 to 3.14.
 
 ```bash
-py -3.14 -m venv .venv          # Linux/macOS: python3.14 -m venv .venv
-.venv\Scripts\activate        # Linux/macOS: source .venv/bin/activate
+git clone https://github.com/sokundeny/Traffic_Sign_Detector.git
+cd Traffic_Sign_Detector
+```
+
+Create and activate a virtual environment:
+
+```bash
+# Windows
+py -3.14 -m venv .venv
+.venv\Scripts\activate
+
+# Linux / macOS
+python3.14 -m venv .venv
+source .venv/bin/activate
+```
+
+Use your installed version in place of 3.14 if it is different. Then install the dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
-## Workflow
+## How to run
 
-![Project workflow](docs/diagrams/1_workflow.png)
-
-Each step is explained in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+Run the steps in order from the project folder. Times are rough, on an 8 GB laptop CPU.
 
 ```bash
-python scripts/download_data.py      # 1. dataset            -> data/raw/
-python scripts/prepare_crops.py      # 2. 64x64 sign crops   -> data/processed/
-python scripts/make_split.py         # 3. leakage-aware split -> data/processed/splits.csv
-python scripts/train_hog_svm.py      # 4. tune on validation -> models/
-python scripts/evaluate_hog_svm.py   # 5. final test score   -> reports/
+python scripts/download_data.py      # 1. download the dataset
+python scripts/prepare_crops.py      # 2. cut out 64x64 sign crops   (about 20 min)
+python scripts/make_split.py         # 3. build the train/val/test split
 ```
 
-### CNN
+Then train and evaluate any of the three models:
 
-The CNN uses the same crops and splits (steps 1-3), with settings in `configs/cnn.yaml`.
-It trains with random rotation, scaling, shifts and lighting changes, but no mirroring, which
-would turn left-turn signs into right-turn ones. The epoch with the best validation macro F1 is kept.
+| Model | Train | Evaluate on the test set | Training time |
+|---|---|---|---|
+| HOG + colour + SVM | `python scripts/train_hog_svm.py` | `python scripts/evaluate_hog_svm.py` | about 25 min |
+| HOG + colour + MLP | `python scripts/train_mlp.py` | `python scripts/evaluate_mlp.py` | about 2 min |
+| CNN | `python scripts/train_cnn.py --epochs 15` | `python scripts/evaluate_cnn.py` | about 50 min |
 
-```bash
-python scripts/train_cnn.py          # 4b. train            -> models/cnn_scene.keras, training curves
-python scripts/evaluate_cnn.py       # 5b. final test score -> reports/cnn_scene_test.json
-```
+- Trained models are saved to `models/`. They are not included in the repository, so train them first.
+- Metrics and figures are saved to `reports/` and replace the ones already there.
+- Settings are in `configs/`.
+- `--epochs 15` reproduces the CNN setting reported below. The default in `configs/cnn.yaml` is 30.
 
-### MLP
-
-The MLP uses the SVM's HOG + colour features (1,956 numbers per crop), with settings in `configs/mlp.yaml`:
-two hidden layers of 256 and 128 neurons with ReLU and dropout, then a softmax over the 42 classes.
-
-```bash
-python scripts/train_mlp.py          # 4c. train            -> models/mlp_scene.keras, training curves
-python scripts/evaluate_mlp.py       # 5c. final test score -> reports/mlp_scene_test.json
-```
-
-The CNN and MLP scripts all take `--split official`. The CNN's augmentation and normalisation are layers inside the Keras model,
-so its saved `.keras` file takes raw crops. TensorFlow uses an NVIDIA GPU only on Linux or WSL2;
-on native Windows it trains on the CPU, which is slower but works.
-
-Settings are in `configs/hog_svm.yaml`. To reproduce the official-split row:
+To reproduce the official-split result of the SVM:
 
 ```bash
 python scripts/train_hog_svm.py --split official --features hog_color --C 0.1
@@ -114,6 +89,23 @@ python scripts/evaluate_hog_svm.py --split official
 
 Run the tests with `pytest`.
 
+Each step is explained in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+![Project workflow](docs/diagrams/1_workflow.png)
+
+## Notebook
+
+[`notebooks/traffic_sign_classification.ipynb`](notebooks/traffic_sign_classification.ipynb) walks through the
+data, the split, the features, the results and example predictions.
+
+```bash
+pip install notebook
+jupyter notebook notebooks/traffic_sign_classification.ipynb
+```
+
+Run steps 1 to 3 first to see the data sections. The example predictions also need at least one trained model.
+Cells whose files are missing print a message instead of failing.
+
 ## Web app
 
 ```bash
@@ -121,26 +113,59 @@ streamlit run app/streamlit_app.py   # opens http://localhost:8501
 ```
 
 - **Recognise a sign:** pick a sample, upload a photo or use the camera, then fit the box around one sign.
-- **Test results:** the three models' scores, their hardest signs and most common mistakes, read from `reports/`.
+- **Test results:** the three models' scores, hardest signs and most common mistakes, read from `reports/`.
 - **The 42 signs:** every class with its picture and meaning.
 
-The first page needs at least one trained model in `models/` (the MLP trains in about 2 minutes). If there are
-several, you can switch between them. The box is drawn by hand because the project does not detect signs yet.
+The first page needs at least one trained model in `models/` (the MLP is the quickest to train).
+The pictures in `app/assets/` come from the dataset; `python scripts/make_app_assets.py` rebuilds them.
 
-Colours and fonts are set in `.streamlit/config.toml`. The pictures in `app/assets/` come from the dataset;
-`python scripts/make_app_assets.py` rebuilds them.
+## Results
+
+All three models on the same 4,228 test crops of the scene split:
+
+| Model | Val accuracy | Test accuracy | Test macro F1 |
+|---|---|---|---|
+| **HOG + colour + SVM** | 96.1% | **96.3%** | **0.963** |
+| HOG + colour + MLP | 96.3% | 95.6% | 0.956 |
+| CNN (15 epochs) | 96.4% | 95.6% | 0.955 |
+
+The gaps are small and each result above comes from one training run, so they do not show that one model is
+clearly better.
+
+The SVM scores 98.0% accuracy (0.980 macro F1) on the official split's 3,204 test crops. We treat the scene
+split as the main result, for the reason below.
+
+### Why not use only the official split?
+
+The images are consecutive video frames, and the official split scatters neighbouring frames over train, val
+and test. 29.7% of its val/test images have a near-duplicate in train (thumbnail correlation of at least 0.9),
+so its scores are too optimistic.
+
+The scene split keeps blocks of about 50 consecutive frames together and drops train images that nearly match
+a val/test image. Limitation: the same physical sign can still appear in different blocks, for example when it
+was filmed twice, so some optimism may remain.
+
+### Choosing the SVM settings
+
+Features and C were chosen on the scene split's validation set (accuracy):
+
+| Features | C = 0.01 | C = 0.1 | C = 1 |
+|---|---|---|---|
+| HOG | 94.7% | 94.9% | 94.0% |
+| HOG + colour | 95.7% | **96.1%** | 95.5% |
 
 ## Project structure
 
 ```
 app/                 web app (Streamlit)
 configs/             settings for the pipeline
-data/raw/            original dataset (git-ignored)
-data/processed/      crops and splits (git-ignored)
+data/raw/            original dataset (not in the repository)
+data/processed/      crops and splits (not in the repository)
 docs/                workflow guide and diagrams
-models/              trained models (git-ignored)
+models/              trained models (not in the repository)
+notebooks/           walkthrough notebook
 reports/             metrics and figures
 scripts/             one script per workflow step
-src/traffic_signs/   reusable code: data, split, features, cnn, mlp, evaluate, predictor
+src/traffic_signs/   reusable code: data, split, features, models, evaluation
 tests/               unit tests
 ```
